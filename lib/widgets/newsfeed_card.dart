@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import '../constants.dart';
 import 'custom_text.dart';
 
@@ -9,6 +10,8 @@ class NewsFeedCard extends StatelessWidget {
   final String date;
   final int numOfLikes;
   final bool hasImage;
+  final String? avatarPath;
+  final String? postImagePath;
 
   const NewsFeedCard({
     super.key,
@@ -16,13 +19,19 @@ class NewsFeedCard extends StatelessWidget {
     required this.postContent,
     this.numOfLikes = 0,
     this.hasImage = false,
+    this.avatarPath,
+    this.postImagePath,
     required this.date,
   });
 
   @override
   Widget build(BuildContext context) {
     return Card(
-      margin: EdgeInsets.all(ScreenUtil().setSp(10)),
+      margin: EdgeInsets.only(bottom: ScreenUtil().setHeight(8)),
+      clipBehavior: Clip.antiAlias,
+      elevation: 0,
+      color: Colors.white,
+      shape: const RoundedRectangleBorder(),
       child: Padding(
         padding: EdgeInsets.all(ScreenUtil().setSp(10)),
         child: Column(
@@ -31,96 +40,114 @@ class NewsFeedCard extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.start,
               children: [
-                Icon(Icons.person),
-                SizedBox(
-                  width: ScreenUtil().setWidth(10),
+                CircleAvatar(
+                  radius: 20,
+                  backgroundColor: FB_LIGHT_PRIMARY,
+                  backgroundImage: avatarPath == null
+                      ? null
+                      : AssetImage(avatarPath!),
+                  child: avatarPath == null
+                      ? Icon(
+                          Icons.person,
+                          size: ScreenUtil().setSp(23),
+                          color: Colors.white,
+                        )
+                      : null,
                 ),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    CustomFont(
-                      text: userName,
-                      fontSize: ScreenUtil().setSp(15),
-                      color: Colors.black,
-                      fontWeight: FontWeight.bold,
-                    ),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.start,
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        CustomFont(
-                          text: date,
-                          fontSize: ScreenUtil().setSp(12),
-                          color: Colors.grey,
-                        ),
-                        SizedBox(
-                          width: ScreenUtil().setWidth(3),
-                        ),
-                        Icon(
-                          Icons.public,
-                          color: Colors.grey,
-                          size: ScreenUtil().setSp(15),
-                        ),
-                      ],
-                    ),
-                  ],
+                SizedBox(width: ScreenUtil().setWidth(10)),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      CustomFont(
+                        text: userName,
+                        fontSize: 15,
+                        color: Colors.black,
+                        fontWeight: FontWeight.bold,
+                      ),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          CustomFont(
+                            text: date,
+                            fontSize: 13,
+                            color: Colors.grey,
+                          ),
+                          SizedBox(width: ScreenUtil().setWidth(3)),
+                          Icon(
+                            Icons.public,
+                            color: Colors.grey,
+                            size: ScreenUtil().setSp(15),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
-                Spacer(),
                 Icon(Icons.more_horiz),
               ],
             ),
-            SizedBox(height: ScreenUtil().setHeight(5)),
-            // Post Content
-            CustomFont(
-              text: postContent,
-              fontSize: ScreenUtil().setSp(12),
-              color: Colors.black,
-            ),
-            SizedBox(height: ScreenUtil().setHeight(5)),
-            hasImage
-                ? SizedBox(
-                    height: ScreenUtil().setHeight(180),
-                    child: const Placeholder(),
-                  )
-                : SizedBox(
-                    height: ScreenUtil().setHeight(1),
+            SizedBox(height: ScreenUtil().setHeight(8)),
+            CustomFont(text: postContent, fontSize: 15, color: Colors.black),
+            SizedBox(height: ScreenUtil().setHeight(8)),
+            if (hasImage && postImagePath != null)
+              Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1080),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(ScreenUtil().setSp(8)),
+                    child: AspectRatio(
+                      aspectRatio: 4 / 5,
+                      child: Image.asset(
+                        postImagePath!,
+                        width: double.infinity,
+                        fit: BoxFit.cover,
+                      ),
+                    ),
                   ),
+                ),
+              ),
+            SizedBox(height: ScreenUtil().setHeight(5)),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 TextButton.icon(
                   onPressed: () {},
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.thumb_up,
                     color: FB_DARK_PRIMARY,
+                    size: ScreenUtil().setSp(20),
                   ),
                   label: CustomFont(
                     text: numOfLikes.toString(),
-                    fontSize: ScreenUtil().setSp(12),
+                    fontSize: 13,
                     color: FB_DARK_PRIMARY,
                   ),
                 ),
                 TextButton.icon(
                   onPressed: () {},
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.comment,
                     color: FB_DARK_PRIMARY,
+                    size: ScreenUtil().setSp(20),
                   ),
                   label: CustomFont(
                     text: 'Comment',
-                    fontSize: ScreenUtil().setSp(12),
+                    fontSize: 13,
                     color: FB_DARK_PRIMARY,
                   ),
                 ),
                 TextButton.icon(
                   onPressed: () {},
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.redo,
                     color: FB_DARK_PRIMARY,
+                    size: ScreenUtil().setSp(20),
                   ),
                   label: CustomFont(
                     text: 'Share',
-                    fontSize: ScreenUtil().setSp(12),
+                    fontSize: 13,
                     color: FB_DARK_PRIMARY,
                   ),
                 ),
@@ -128,10 +155,21 @@ class NewsFeedCard extends StatelessWidget {
             ),
             Row(
               children: [
-                Icon(Icons.person),
-                SizedBox(
-                  width: ScreenUtil().setWidth(10),
+                CircleAvatar(
+                  radius: ScreenUtil().setSp(12),
+                  backgroundColor: FB_LIGHT_PRIMARY,
+                  backgroundImage: avatarPath == null
+                      ? null
+                      : AssetImage(avatarPath!),
+                  child: avatarPath == null
+                      ? Icon(
+                          Icons.person,
+                          size: ScreenUtil().setSp(14),
+                          color: Colors.white,
+                        )
+                      : null,
                 ),
+                SizedBox(width: ScreenUtil().setWidth(10)),
                 Expanded(
                   child: Container(
                     padding: EdgeInsets.fromLTRB(
@@ -141,7 +179,7 @@ class NewsFeedCard extends StatelessWidget {
                       0,
                     ),
                     alignment: Alignment.centerLeft,
-                    height: ScreenUtil().setHeight(25),
+                    height: ScreenUtil().setHeight(32),
                     decoration: BoxDecoration(
                       color: Colors.grey[200],
                       borderRadius: BorderRadius.all(
@@ -150,19 +188,17 @@ class NewsFeedCard extends StatelessWidget {
                     ),
                     child: CustomFont(
                       text: 'Write a comment...',
-                      fontSize: ScreenUtil().setSp(11),
+                      fontSize: 13,
                       color: Colors.grey,
                     ),
                   ),
                 ),
               ],
             ),
-            SizedBox(
-              height: ScreenUtil().setHeight(10),
-            ),
+            SizedBox(height: ScreenUtil().setHeight(10)),
             CustomFont(
               text: 'View comments',
-              fontSize: ScreenUtil().setSp(12),
+              fontSize: ScreenUtil().setSp(13),
               fontWeight: FontWeight.bold,
               color: Colors.black,
             ),
