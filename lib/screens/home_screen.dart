@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../constants.dart';
 import 'newsfeed_screen.dart';
+import 'notification_screen.dart';
+import 'profile_screen.dart';
 import '../widgets/custom_text.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -25,50 +27,75 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final isDesktop = MediaQuery.sizeOf(context).width >= 900;
 
+    // The profile tab has its own AppBar (with the profile name),
+    // so hide the facebook AppBar while it is selected on mobile.
+    final hideAppBar = !isDesktop && _selectedIndex == 2;
+
     return Scaffold(
       backgroundColor: const Color(0xFFF0F2F5),
-      appBar: AppBar(
-        toolbarHeight: isDesktop ? 56 : kToolbarHeight,
-        elevation: 2,
-        backgroundColor: Colors.white,
-        foregroundColor: Colors.black,
-        scrolledUnderElevation: 0,
-        titleSpacing: isDesktop ? 16 : 8,
-        title: CustomFont(
-          text: 'facebook',
-          fontSize: isDesktop ? 34 : 28,
-          color: FB_PRIMARY,
-          fontFamily: 'Klavika',
-          fontWeight: FontWeight.bold,
-        ),
-        actions: isDesktop
-            ? [
-                const SizedBox(width: 240, child: _FacebookSearch()),
-                const SizedBox(width: 24),
-                const _TopNavigationButton(icon: Icons.home, selected: true),
-                const _TopNavigationButton(icon: Icons.people_outline),
-                const _TopNavigationButton(icon: Icons.ondemand_video),
-                const _TopNavigationButton(icon: Icons.storefront_outlined),
-                const _TopNavigationButton(icon: Icons.groups_outlined),
-                const SizedBox(width: 16),
-                const _CircleAction(icon: Icons.apps),
-                const SizedBox(width: 8),
-                const _CircleAction(icon: Icons.message),
-                const SizedBox(width: 8),
-                const _CircleAction(icon: Icons.notifications),
-                const SizedBox(width: 8),
-                const CircleAvatar(
-                  radius: 18,
-                  backgroundImage: AssetImage('assets/images/atan_icon.jpg'),
-                ),
-                const SizedBox(width: 16),
-              ]
-            : [
-                IconButton(onPressed: () {}, icon: const Icon(Icons.add)),
-                IconButton(onPressed: () {}, icon: const Icon(Icons.search)),
-                IconButton(onPressed: () {}, icon: const Icon(Icons.message)),
-              ],
-      ),
+      appBar: hideAppBar
+          ? null
+          : AppBar(
+              toolbarHeight: isDesktop ? 56 : kToolbarHeight,
+              elevation: 2,
+              backgroundColor: Colors.white,
+              foregroundColor: Colors.black,
+              scrolledUnderElevation: 0,
+              titleSpacing: isDesktop ? 16 : 8,
+              title: CustomFont(
+                text: 'facebook',
+                fontSize: isDesktop ? 34 : 28,
+                color: FB_PRIMARY,
+                fontFamily: 'Klavika',
+                fontWeight: FontWeight.bold,
+              ),
+              actions: isDesktop
+                  ? [
+                      const SizedBox(width: 240, child: _FacebookSearch()),
+                      const SizedBox(width: 24),
+                      const _TopNavigationButton(
+                        icon: Icons.home,
+                        selected: true,
+                      ),
+                      const _TopNavigationButton(icon: Icons.people_outline),
+                      const _TopNavigationButton(icon: Icons.ondemand_video),
+                      const _TopNavigationButton(
+                        icon: Icons.storefront_outlined,
+                      ),
+                      const _TopNavigationButton(icon: Icons.groups_outlined),
+                      const SizedBox(width: 16),
+                      const _CircleAction(icon: Icons.apps),
+                      const SizedBox(width: 8),
+                      const _CircleAction(icon: Icons.message),
+                      const SizedBox(width: 8),
+                      _CircleAction(
+                        icon: Icons.notifications,
+                        onTap: () =>
+                            Navigator.pushNamed(context, '/notification'),
+                      ),
+                      const SizedBox(width: 8),
+                      InkWell(
+                        customBorder: const CircleBorder(),
+                        onTap: () => Navigator.pushNamed(context, '/profile'),
+                        child: const CircleAvatar(
+                          radius: 18,
+                          backgroundImage: AssetImage(PROFILE_IMAGE),
+                        ),
+                      ),
+                      const SizedBox(width: 16),
+                    ]
+                  : [
+                      IconButton(onPressed: () {}, icon: const Icon(Icons.add)),
+                      IconButton(
+                        onPressed: () {},
+                        icon: const Icon(Icons.search),
+                      ),
+                      IconButton(
+                        onPressed: () {},
+                        icon: const Icon(Icons.message),
+                      ),
+                    ],
+            ),
       body: isDesktop
           ? const _DesktopFacebookLayout()
           : SafeArea(
@@ -76,10 +103,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 controller: _pageController,
                 children: const <Widget>[
                   NewsFeedScreen(),
-                  Center(child: Text('Friends')),
-                  Center(child: Text('Videos')),
-                  Center(child: Text('Notifications')),
-                  Center(child: Text('Menu')),
+                  NotificationScreen(),
+                  ProfileScreen(),
                 ],
                 onPageChanged: (page) {
                   setState(() {
@@ -99,18 +124,13 @@ class _HomeScreenState extends State<HomeScreen> {
               items: const [
                 BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
                 BottomNavigationBarItem(
-                  icon: Icon(Icons.people_outline),
-                  label: 'Friends',
-                ),
-                BottomNavigationBarItem(
-                  icon: Icon(Icons.ondemand_video_outlined),
-                  label: 'Videos',
-                ),
-                BottomNavigationBarItem(
                   icon: Icon(Icons.notifications),
                   label: 'Notifications',
                 ),
-                BottomNavigationBarItem(icon: Icon(Icons.menu), label: 'Menu'),
+                BottomNavigationBarItem(
+                  icon: Icon(Icons.person),
+                  label: 'Profile',
+                ),
               ],
               selectedItemColor: FB_PRIMARY,
               currentIndex: _selectedIndex,
@@ -320,15 +340,21 @@ class _TopNavigationButton extends StatelessWidget {
 class _CircleAction extends StatelessWidget {
   final IconData icon;
 
-  const _CircleAction({required this.icon});
+  final VoidCallback? onTap;
+
+  const _CircleAction({required this.icon, this.onTap});
 
   @override
   Widget build(BuildContext context) {
-    return CircleAvatar(
-      radius: 18,
-      backgroundColor: const Color(0xFFF0F2F5),
-      foregroundColor: Colors.black,
-      child: Icon(icon, size: 20),
+    return InkWell(
+      customBorder: const CircleBorder(),
+      onTap: onTap,
+      child: CircleAvatar(
+        radius: 18,
+        backgroundColor: const Color(0xFFF0F2F5),
+        foregroundColor: Colors.black,
+        child: Icon(icon, size: 20),
+      ),
     );
   }
 }
@@ -343,8 +369,8 @@ class _LeftSidebar extends StatelessWidget {
       children: const [
         _SidebarItem(
           icon: Icons.person,
-          label: 'DARLENG ANTONIO',
-          asset: 'assets/images/atan_icon.jpg',
+          label: PROFILE_FULL_NAME,
+          asset: PROFILE_IMAGE,
         ),
         _SidebarItem(icon: Icons.people, label: 'Friends'),
         _SidebarItem(icon: Icons.groups, label: 'Groups'),
@@ -388,7 +414,7 @@ class _RightSidebar extends StatelessWidget {
                   backgroundImage: AssetImage('assets/images/atan_icon.jpg'),
                 ),
                 const SizedBox(width: 10),
-                Text(name),
+                Expanded(child: Text(name, overflow: TextOverflow.ellipsis)),
               ],
             ),
           ),

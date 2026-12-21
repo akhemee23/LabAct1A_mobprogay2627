@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../widgets/newsfeed_card.dart';
+import '../widgets/post_card.dart';
 
 class NewsFeedScreen extends StatelessWidget {
   const NewsFeedScreen({super.key});
@@ -8,21 +8,38 @@ class NewsFeedScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cards = [
-      const NewsFeedCard(
+      // Asset profile picture, text-only post
+      const PostCard(
         userName: 'DARLENG ANTONIO',
         postContent: 'Kamusta BAY!',
         numOfLikes: 100,
-        avatarPath: 'assets/images/atan_icon.jpg',
+        profileImageUrl: 'assets/images/atan_icon.jpg',
         date: 'October 11',
       ),
-      const NewsFeedCard(
+      // Asset profile picture + asset post image
+      const PostCard(
         userName: 'ARVY KARLSON',
         postContent: 'Kicking off the holiday season with ICpEP-NCR!',
         numOfLikes: 200,
-        hasImage: true,
-        avatarPath: 'assets/images/atan_icon.jpg',
-        postImagePath: 'assets/images/atan.jpg',
+        profileImageUrl: 'assets/images/atan_icon.jpg',
+        imageUrl: 'assets/images/atan.jpg',
         date: 'December 2',
+      ),
+      // Network profile picture + network post image
+      const PostCard(
+        userName: 'Flutter Dev',
+        postContent: 'Exploring Flutter network images and custom widgets!',
+        numOfLikes: 58,
+        profileImageUrl: 'https://flutter.github.io/assets-for-api-docs/assets/widgets/owl-2.jpg',
+        imageUrl: 'https://picsum.photos/id/237/400/500',
+        date: 'December 15',
+      ),
+      // Empty values -> fallback avatar, no image
+      const PostCard(
+        userName: 'Anonymous',
+        postContent: 'No profile picture here, so the fallback avatar shows.',
+        numOfLikes: 3,
+        date: 'December 20',
       ),
     ];
 

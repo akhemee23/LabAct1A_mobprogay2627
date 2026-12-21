@@ -2,27 +2,45 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../constants.dart';
+import 'app_image.dart';
 import 'custom_text.dart';
 
-class NewsFeedCard extends StatelessWidget {
+/// Reusable wall/feed post (formerly NewsFeedCard).
+///
+/// [imageUrl] and [profileImageUrl] accept either an asset path
+/// (e.g. 'assets/images/atan.jpg') or a network URL. Leave [imageUrl]
+/// empty for a text-only post; an empty [profileImageUrl] shows a
+/// default person avatar.
+class PostCard extends StatelessWidget {
+  const PostCard({
+    super.key,
+    required this.userName,
+    required this.postContent,
+    required this.date,
+    this.numOfLikes = 0,
+    this.imageUrl = '',
+    this.profileImageUrl = '',
+  });
+
   final String userName;
   final String postContent;
   final String date;
   final int numOfLikes;
-  final bool hasImage;
-  final String? avatarPath;
-  final String? postImagePath;
+  final String imageUrl;
+  final String profileImageUrl;
 
-  const NewsFeedCard({
-    super.key,
-    required this.userName,
-    required this.postContent,
-    this.numOfLikes = 0,
-    this.hasImage = false,
-    this.avatarPath,
-    this.postImagePath,
-    required this.date,
-  });
+  // Each action shares the row equally and shrinks on narrow screens
+  // instead of overflowing.
+  Widget _action(IconData icon, String label) => Expanded(
+    child: FittedBox(
+      fit: BoxFit.scaleDown,
+      child: TextButton.icon(
+        onPressed: () {},
+        icon: Icon(icon, color: FB_DARK_PRIMARY, size: ScreenUtil().setSp(20)),
+        label: CustomFont(text: label, fontSize: 13, color: FB_DARK_PRIMARY),
+      ),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -38,22 +56,8 @@ class NewsFeedCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
-              mainAxisAlignment: MainAxisAlignment.start,
               children: [
-                CircleAvatar(
-                  radius: 20,
-                  backgroundColor: FB_LIGHT_PRIMARY,
-                  backgroundImage: avatarPath == null
-                      ? null
-                      : AssetImage(avatarPath!),
-                  child: avatarPath == null
-                      ? Icon(
-                          Icons.person,
-                          size: ScreenUtil().setSp(23),
-                          color: Colors.white,
-                        )
-                      : null,
-                ),
+                AppAvatar(source: profileImageUrl, radius: 20),
                 SizedBox(width: ScreenUtil().setWidth(10)),
                 Expanded(
                   child: Column(
@@ -66,8 +70,6 @@ class NewsFeedCard extends StatelessWidget {
                         fontWeight: FontWeight.bold,
                       ),
                       Row(
-                        mainAxisAlignment: MainAxisAlignment.start,
-                        crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
                           CustomFont(
                             text: date,
@@ -85,13 +87,13 @@ class NewsFeedCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                Icon(Icons.more_horiz),
+                const Icon(Icons.more_horiz),
               ],
             ),
             SizedBox(height: ScreenUtil().setHeight(8)),
             CustomFont(text: postContent, fontSize: 15, color: Colors.black),
             SizedBox(height: ScreenUtil().setHeight(8)),
-            if (hasImage && postImagePath != null)
+            if (imageUrl.trim().isNotEmpty)
               Center(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 1080),
@@ -99,10 +101,10 @@ class NewsFeedCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(ScreenUtil().setSp(8)),
                     child: AspectRatio(
                       aspectRatio: 4 / 5,
-                      child: Image.asset(
-                        postImagePath!,
+                      child: AppImage(
+                        source: imageUrl,
                         width: double.infinity,
-                        fit: BoxFit.cover,
+                        fallbackIcon: Icons.broken_image_outlined,
                       ),
                     ),
                   ),
@@ -112,72 +114,21 @@ class NewsFeedCard extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                TextButton.icon(
-                  onPressed: () {},
-                  icon: Icon(
-                    Icons.thumb_up,
-                    color: FB_DARK_PRIMARY,
-                    size: ScreenUtil().setSp(20),
-                  ),
-                  label: CustomFont(
-                    text: numOfLikes.toString(),
-                    fontSize: 13,
-                    color: FB_DARK_PRIMARY,
-                  ),
-                ),
-                TextButton.icon(
-                  onPressed: () {},
-                  icon: Icon(
-                    Icons.comment,
-                    color: FB_DARK_PRIMARY,
-                    size: ScreenUtil().setSp(20),
-                  ),
-                  label: CustomFont(
-                    text: 'Comment',
-                    fontSize: 13,
-                    color: FB_DARK_PRIMARY,
-                  ),
-                ),
-                TextButton.icon(
-                  onPressed: () {},
-                  icon: Icon(
-                    Icons.redo,
-                    color: FB_DARK_PRIMARY,
-                    size: ScreenUtil().setSp(20),
-                  ),
-                  label: CustomFont(
-                    text: 'Share',
-                    fontSize: 13,
-                    color: FB_DARK_PRIMARY,
-                  ),
-                ),
+                _action(Icons.thumb_up, numOfLikes.toString()),
+                _action(Icons.comment, 'Comment'),
+                _action(Icons.redo, 'Share'),
               ],
             ),
             Row(
               children: [
-                CircleAvatar(
+                AppAvatar(
+                  source: profileImageUrl,
                   radius: ScreenUtil().setSp(12),
-                  backgroundColor: FB_LIGHT_PRIMARY,
-                  backgroundImage: avatarPath == null
-                      ? null
-                      : AssetImage(avatarPath!),
-                  child: avatarPath == null
-                      ? Icon(
-                          Icons.person,
-                          size: ScreenUtil().setSp(14),
-                          color: Colors.white,
-                        )
-                      : null,
                 ),
                 SizedBox(width: ScreenUtil().setWidth(10)),
                 Expanded(
                   child: Container(
-                    padding: EdgeInsets.fromLTRB(
-                      ScreenUtil().setSp(10),
-                      0,
-                      0,
-                      0,
-                    ),
+                    padding: EdgeInsets.only(left: ScreenUtil().setSp(10)),
                     alignment: Alignment.centerLeft,
                     height: ScreenUtil().setHeight(32),
                     decoration: BoxDecoration(
